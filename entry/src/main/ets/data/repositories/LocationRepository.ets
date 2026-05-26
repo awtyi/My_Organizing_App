@@ -1,20 +1,11 @@
 import { LocationNode, LocationType } from '../entities/Location';
+import { AppDatabase } from '../local/AppDatabase';
+import { INITIAL_LOCATIONS } from '../seed/InitialData';
 
 export class LocationRepository {
   private static instance: LocationRepository | undefined = undefined;
 
-  private locations: LocationNode[] = [
-    { id: 'home', parentId: '', name: '家', type: LocationType.Home, sortIndex: 0 },
-    { id: 'living', parentId: 'home', name: '客厅', type: LocationType.Room, sortIndex: 1 },
-    { id: 'study', parentId: 'home', name: '书房', type: LocationType.Room, sortIndex: 2 },
-    { id: 'bedroom', parentId: 'home', name: '卧室', type: LocationType.Room, sortIndex: 3 },
-    { id: 'tv-cabinet', parentId: 'living', name: '电视柜', type: LocationType.Storage, sortIndex: 1 },
-    { id: 'tea-drawer', parentId: 'living', name: '茶几抽屉', type: LocationType.Storage, sortIndex: 2 },
-    { id: 'tv-layer-2', parentId: 'tv-cabinet', name: '第 2 层', type: LocationType.Layer, sortIndex: 2 },
-    { id: 'desk-drawer', parentId: 'study', name: '书桌抽屉', type: LocationType.Storage, sortIndex: 1 },
-    { id: 'bookcase-left', parentId: 'study', name: '左侧书柜', type: LocationType.Storage, sortIndex: 2 },
-    { id: 'under-bed-box', parentId: 'bedroom', name: '床下收纳箱', type: LocationType.Storage, sortIndex: 1 }
-  ];
+  private locations: LocationNode[] = INITIAL_LOCATIONS.slice();
 
   static getInstance(): LocationRepository {
     if (!LocationRepository.instance) {
@@ -34,6 +25,39 @@ export class LocationRepository {
   childrenOf(parentId: string): LocationNode[] {
     return this.locations
       .filter((location: LocationNode) => location.parentId === parentId)
-      .sort((left: LocationNode, right: LocationNode) => left.sortIndex - right.sortIndex);
+      .sort((left: LocationNode, right: LocationNode) => this.compareLocation(left, right));
+  }
+
+  async reloadFromStore(): Promise<void> {
+    const store = AppDatabase.getInstance().getStore();
+    if (!store) {
+      return;
+    }
+
+    const resultSet = await store.querySql(
+      'SELECT id, parent_id, name, type, sort_index FROM locations ORDER BY parent_id ASC, sort_index ASC'
+    );
+    const loaded: LocationNode[] = [];
+    while (resultSet.goToNextRow()) {
+      loaded.push({
+        id: resultSet.getString(resultSet.getColumnIndex('id')),
+        parentId: resultSet.getString(resultSet.getColumnIndex('parent_id')),
+        name: resultSet.getString(resultSet.getColumnIndex('name')),
+        type: resultSet.getString(resultSet.getColumnIndex('type')) as LocationType,
+        sortIndex: resultSet.getLong(resultSet.getColumnIndex('sort_index'))
+      });
+    }
+    resultSet.close();
+
+    if (loaded.length > 0) {
+      this.locations = loaded;
+    }
+  }
+
+  private compareLocation(left: LocationNode, right: LocationNode): number {
+    if (left.sortIndex !== right.sortIndex) {
+      return left.sortIndex - right.sortIndex;
+    }
+    return left.name.localeCompare(right.name);
   }
 }

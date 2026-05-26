@@ -2,7 +2,7 @@ import { router } from '@kit.ArkUI';
 import { AppColors, AppSpace } from '../../common/theme/AppTheme';
 import { Routes } from '../../common/constants/Routes';
 import { SectionHeader } from '../../common/components/SectionHeader';
-import { Item, ItemStatus } from '../../data/entities/Item';
+import { Item, ItemImportance, ItemStatus } from '../../data/entities/Item';
 import { ItemRepository } from '../../data/repositories/ItemRepository';
 import { ItemListView } from '../item/ItemListView';
 import { SpaceView } from '../location/SpaceView';
@@ -165,6 +165,7 @@ struct ItemMiniCard {
   item: Item = {
     id: '',
     name: '',
+    categoryId: '',
     category: '',
     locationId: '',
     quantity: 0,
@@ -172,6 +173,13 @@ struct ItemMiniCard {
     note: '',
     status: ItemStatus.Normal,
     reminderText: '',
+    photoUris: [],
+    coverPhotoUri: '',
+    reminderAt: 0,
+    expiresAt: 0,
+    minimumStock: 1,
+    importance: ItemImportance.Normal,
+    extraJson: '{}',
     createdAt: 0,
     updatedAt: 0
   };
