@@ -1,0 +1,12 @@
+.hvigor/
+.idea/
+.preview/
+build/
+node_modules/
+oh_modules/
+*.hap
+*.app
+*.har
+*.hsp
+*.log
+local.properties

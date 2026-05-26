@@ -1,0 +1,10 @@
+{
+  "modelVersion": "6.1.0",
+  "name": "my_organizing_app",
+  "version": "0.1.0",
+  "description": "A lightweight HarmonyOS organizing app.",
+  "main": "",
+  "author": "",
+  "license": "MIT",
+  "dependencies": {}
+}

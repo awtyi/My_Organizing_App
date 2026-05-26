@@ -1,0 +1,10 @@
+{
+  "src": [
+    "pages/HomePage",
+    "pages/ItemCreatePage",
+    "pages/ItemDetailPage",
+    "pages/ReminderPage",
+    "pages/SpaceManagePage",
+    "pages/ShowcasePage"
+  ]
+}

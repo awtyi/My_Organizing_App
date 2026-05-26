@@ -1,0 +1,20 @@
+{
+  "string": [
+    {
+      "name": "app_name",
+      "value": "物归家"
+    },
+    {
+      "name": "module_desc",
+      "value": "轻量家庭物品管理应用"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "应用入口"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "物归家"
+    }
+  ]
+}
